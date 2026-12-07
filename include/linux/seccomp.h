@@ -10,6 +10,7 @@
 
 #ifdef CONFIG_SECCOMP
 
+#include <linux/atomic.h>
 #include <linux/thread_info.h>
 #include <asm/seccomp.h>
 
@@ -19,6 +20,7 @@ struct seccomp_filter;
  *
  * @mode:  indicates one of the valid values above for controlled
  *         system calls available to a process.
+ * @filter_count: KernelSU compatibility field in the 64-bit alignment gap.
  * @filter: must always point to a valid seccomp-filter or NULL as it is
  *          accessed without locking during system call entry.
  *
@@ -27,6 +29,10 @@ struct seccomp_filter;
  */
 struct seccomp {
 	int mode;
+#if defined(CONFIG_KSU) && (!defined(CONFIG_64BIT) || !defined(__GENKSYMS__))
+	/* On 64-bit kernels this uses existing padding before filter. */
+	atomic_t filter_count;
+#endif
 	struct seccomp_filter *filter;
 };
 

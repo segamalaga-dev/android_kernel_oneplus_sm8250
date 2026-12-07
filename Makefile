@@ -1276,6 +1276,14 @@ prepare0: archprepare gcc-plugins
 # All the preparing..
 prepare: prepare0 prepare-objtool
 
+ifdef CONFIG_KSU
+# KernelSU includes the generated SELinux headers from the drivers subtree.
+prepare: security/selinux/flask.h
+
+security/selinux/flask.h: scripts FORCE
+	$(Q)$(MAKE) $(build)=security/selinux $@
+endif
+
 # Support for using generic headers in asm-generic
 PHONY += asm-generic uapi-asm-generic
 asm-generic: uapi-asm-generic
